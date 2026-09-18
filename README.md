@@ -1,3 +1,8 @@
-Population and Pathogenicity Analysis
+Clinical Variant Pathogenicity Analysis in South Asian population variants specific to gene----- 
 
 This project aims to analyse a large cohort of genetic variant data and produce insights based on population genomics specific to a demographic of interest, an active work in progress, our datasets includes the dbNSFP database
+
+dbNSFP: Database for Nonsynonymous SNP's Functional Predictions
+The dbNSFP database is a comprehensive data resource for functional annotations and deleteriousness predictions for all possible non-synonymous single-nucleotide variants (nsSNVs) in the Human Genome. 
+It's principal utility lies in its copilation of functional annotations and deleteriousness prediction scores from 37 algorithms and evolutionary conservation scores, making it well-suited for this project
+
