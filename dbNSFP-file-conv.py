@@ -11,19 +11,7 @@ import pandas as pd
 import numpy as np
 from tqdm import tqdm
 
-
-# ─── Logging ──────────────────────────────────────────────────────────────────
-
-def setup_logging(level: str = "INFO") -> logging.Logger:
-    logging.basicConfig(
-        format="%(asctime)s [%(levelname)s] %(message)s",
-        datefmt="%Y-%m-%d %H:%M:%S",
-        level=getattr(logging, level.upper(), logging.INFO),
-    )
-    return logging.getLogger("dbnsfp5")
-
-
-# ─── dbNSFP5 Column Groups ────────────────────────────────────────────────────
+# dbNSFP5 Column Groups
 
 # Curated column subsets for common ML tasks.
 # "auto" uses all columns; named groups pick a focused subset.
@@ -91,7 +79,7 @@ DEFAULT_DROP_COLS = [
 MISSING_SENTINELS = [".", "-", "NA", "N/A", "nan", "NaN", "None", ""]
 
 
-# ─── Core Reader ──────────────────────────────────────────────────────────────
+#CORE READER
 
 def iter_chunks(
     gz_path: str,
@@ -130,7 +118,7 @@ def get_header(gz_path: str, sep: str = "\t") -> list[str]:
         return next(reader)
 
 
-# ─── Cleaning ─────────────────────────────────────────────────────────────────
+#CLEANING
 
 def clean_column_names(df: pd.DataFrame) -> pd.DataFrame:
     """Normalize column names: lowercase, replace special chars with underscores."""
@@ -248,7 +236,7 @@ def drop_low_quality_cols(
     return df.drop(columns=existing_drop)
 
 
-# ─── Writer ───────────────────────────────────────────────────────────────────
+#WRITER
 
 def write_chunk(
     df: pd.DataFrame,
@@ -275,7 +263,7 @@ def write_chunk(
     return out_path
 
 
-# ─── Manifest ─────────────────────────────────────────────────────────────────
+#  Manifest ─────────────────────────────────────────────────────────────────
 
 def write_manifest(
     output_dir: str,
@@ -299,7 +287,7 @@ def write_manifest(
     logging.getLogger("dbnsfp5").info(f"Manifest written → {manifest_path}")
 
 
-# ─── Main Pipeline ────────────────────────────────────────────────────────────
+# Main Pipeline ────────────────────────────────────────────────────────────
 
 def convert(
     input_path: str,
@@ -317,7 +305,7 @@ def convert(
     log = setup_logging(log_level)
     start = time.time()
 
-    # ── Resolve column selection ─────────────────────────────────────────────
+    # Resolve column selection ─────────────────────────────────────────────
     if columns == "auto":
         usecols = None
         log.info("Column mode: ALL columns")
@@ -329,7 +317,7 @@ def convert(
         usecols = [c.strip() for c in columns.split(",")]
         log.info(f"Column mode: custom ({len(usecols)} columns)")
 
-    # ── Peek at header ───────────────────────────────────────────────────────
+    # Peek at header ───────────────────────────────────────────────────────
     log.info("Reading header …")
     try:
         header = get_header(input_path)
@@ -388,50 +376,21 @@ def convert(
     write_manifest(output_dir, chunk_paths, total_rows, final_columns or [], elapsed)
 
 
-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-# CONFIG — edit these values, then run:  python dbnsfp5_converter.py
-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-INPUT_PATH   = "/content/dbNSFP5.3.1a_variant.chr21.gz"   # ← your .gz file here
-OUTPUT_DIR   = "./dbnsfp5_chunks"                    # ← where chunks are saved
-
-# Rows per output file. 100_000 is safe for most machines.
-# Increase to 500_000 if you have plenty of RAM.
+INPUT_PATH   = "/content/dbNSFP5.3_gene.gz" 
+OUTPUT_DIR   = "./dbnsfp5_chunks"                    
 CHUNK_SIZE   = 100_000
-
-# Column preset: "auto" | "pathogenicity" | "conservation" | "population" | "splicing"
-# Or a comma-separated list of exact column names, e.g.:
-#   "chr,pos(1-based),ref,alt,SIFT4G_score,REVEL_score"
 COLUMNS      = "auto"
-
-# How to collapse semicolon-delimited per-transcript values.
-# Options: "first" | "max" | "min" | "mean" | "keep"
-# "first" picks the canonical transcript value (recommended for ML).
 SEMICOLON_STRATEGY = "first"
-
-# Impute missing numeric values.
-# Options: "none" | "median" | "mean" | "zero"
 MISSING_STRATEGY   = "none"
-
-# Drop columns where this fraction (0–1) of values are missing.
 MAX_MISSING_FRAC   = 0.95
-
-# Output file format: "csv" | "parquet" | "tsv"
-# Parquet is strongly recommended for ML — faster reads, smaller files,
-# preserves dtypes automatically.
 FORMAT       = "csv"
-
-# Gzip-compress CSV/TSV output files (ignored for parquet).
 COMPRESS     = False
 
-# Any extra column names you want to drop (in addition to defaults).
+#extra columns to drop
 DROP_COLS    = []
 
 # Logging verbosity: "DEBUG" | "INFO" | "WARNING" | "ERROR"
 LOG_LEVEL    = "INFO"
-
-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 
 if __name__ == "__main__":
     if not os.path.isfile(INPUT_PATH):
@@ -449,6 +408,5 @@ if __name__ == "__main__":
         max_missing_frac=MAX_MISSING_FRAC,
         fmt=FORMAT,
         compress=COMPRESS,
-        drop_cols=DROP_COLS,
-        log_level=LOG_LEVEL,
+        drop_cols=DROP_COLS
     )
