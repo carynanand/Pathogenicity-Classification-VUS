@@ -1,3 +1,5 @@
+#.gz file format conversion into a tabulated sheet from dbNSFP database
+
 import gzip
 import csv
 import os
