@@ -1,3 +1,5 @@
+# Reference program for Amino Acid encoding, not implemented in pipeline
+
 import numpy as np
 import pandas as pd
 import lightgbm as lgb
