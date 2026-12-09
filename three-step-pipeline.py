@@ -1,5 +1,3 @@
-
-# ============================================================
 # THREE-MODEL VARIANT PATHOGENICITY PIPELINE
 #
 # Model 1: Annotation-only
@@ -14,7 +12,6 @@
 # - Retraining on all curated labeled records
 # - Scoring of candidate VUS records
 # - CSV outputs and saved model bundle
-# ============================================================
 
 import os
 import re
@@ -40,9 +37,7 @@ from sklearn.metrics import (
 from lightgbm import LGBMClassifier
 
 
-# ============================================================
 # STEP 1: LOAD DATA, CURATE LABELS, DETECT VUS
-# ============================================================
 
 CSV_PATH = "/content/drive/MyDrive/AASubs/mtDNA.csv"  # CHANGE THIS
 OUTPUT_DIR = "/content/vus_model_outputs"
@@ -165,11 +160,7 @@ train_df.to_csv(
     index=False,
 )
 
-
-# ============================================================
 # STEP 2: GRANTHAM MATRIX AND FEATURE ENGINEERING
-# ============================================================
-
 # Grantham's three amino-acid properties:
 # composition, polarity, molecular volume.
 #
@@ -330,7 +321,6 @@ AA_PROPERTIES = {
     "V": {"hydropathy": 4.2,  "charge": 0,   "pI": 5.96,
           "aromatic": 0, "aliphatic": 1},
 }
-
 
 # Candidate annotation fields.
 # Only fields present in the curated training DataFrame are used.
@@ -520,10 +510,7 @@ print("Physicochemical-only:", X_aa_all.shape)
 print("Combined:", X_combined_all.shape)
 
 
-# ============================================================
 # STEP 3: EVALUATE, RETRAIN, AND SCORE CANDIDATE VUS
-# ============================================================
-
 # Use the same split for all three models.
 # For a small dataset, results may vary substantially between splits.
 train_indices, test_indices = train_test_split(
@@ -653,9 +640,7 @@ print("=" * 65)
 print(results_df.to_string(index=False))
 
 
-# ------------------------------------------------------------
 # Build VUS features using exactly the same training schema.
-# ------------------------------------------------------------
 
 if len(vus_df) > 0:
     X_vus_annotation = make_numeric_features(
@@ -740,9 +725,7 @@ else:
     )
 
 
-# ------------------------------------------------------------
-# Save the final models and feature schemas.
-# ------------------------------------------------------------
+# Saving the final models and feature schema
 
 bundle = {
     "models": models,
